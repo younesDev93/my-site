@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>موقع بسيط بـ HTML/CSS + Vue.js</title>
+  <style>
+    :root{
+      --primary:#0ea5a4; /* teal */
+      --accent:#f472b6; /* pink */
+      --bg:#f8fafc;
+      --card:#ffffff;
+      font-family: 'Tajawal', Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#0f172a;}
+    header{background:linear-gradient(90deg,var(--primary),#60a5fa);color:#fff;padding:18px 20px}
+    .container{max-width:1100px;margin:18px auto;padding:0 16px}
+    .nav{display:flex;gap:12px;align-items:center;justify-content:space-between}
+    .brand{font-weight:700;font-size:20px}
+    nav a{color:rgba(255,255,255,0.95);text-decoration:none;margin-left:10px}
+
+    .hero{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:30px 0}
+    .hero-left{flex:1 1 320px}
+    .hero-right{flex:1 1 320px;text-align:center}
+    .hero h1{margin:0 0 12px;font-size:28px}
+    .hero p{margin:0 0 18px;color:rgba(255,255,255,0.9)}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none}
+
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:12px}
+    .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+    .card h3{margin:0 0 8px}
+    .card p{margin:0;color:#475569}
+
+    .section{margin:26px 0}
+    form{display:flex;flex-direction:column;gap:10px}
+    input,textarea,select{padding:10px;border:1px solid #e6eef6;border-radius:8px;font-size:15px}
+    label{font-size:14px;color:#0f172a}
+    .row{display:flex;gap:10px}
+    .row > *{flex:1}
+
+    footer{padding:18px 0;text-align:center;color:#475569}
+
+    /* responsive */
+    @media (max-width:640px){
+      .nav{flex-direction:column;align-items:flex-start}
+      .hero{padding:18px 0}
+      .hero h1{font-size:22px}
+    }
+  </style>
+  <!-- Optional: load Google font Tajawal for Arabic UI -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="container nav">
+        <div class="brand">موقعي البسيط</div>
+        <nav>
+          <a href="#home">الرئيسية</a>
+          <a href="#features">الخدمات</a>
+          <a href="#contact">اتصل بنا</a>
+        </nav>
+      </div>
+
+      <div class="container hero" id="home">
+        <div class="hero-left">
+          <h1>موقع بسيط مع Vue.js — جاهز للتعديل</h1>
+          <p>هذا نموذج صغير لتطبيق واجهة أمامية باستخدام HTML و CSS و Vue 3 عبر CDN. يمكنك تعديل المحتوى، إضافة مكونات، أو ربطه بواجهة خلفية لاحقاً.</p>
+          <a class="btn" href="#features" @click.prevent="$scrollTo('#features')">اطّلع على الخدمات</a>
+        </div>
+        <div class="hero-right">
+          <img :src="heroImage" alt="Hero" style="max-width:280px;border-radius:10px;box-shadow:0 8px 30px rgba(2,6,23,0.08)">
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="section" id="features">
+        <h2>خدمات / مميزات</h2>
+        <div class="cards">
+          <div class="card" v-for="(f, i) in features" :key="i">
+            <h3>{{ f.title }}</h3>
+            <p>{{ f.desc }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="products">
+        <h2>منتجات تجريبية</h2>
+        <div class="cards">
+          <div class="card" v-for="p in products" :key="p.id">
+            <h3>{{ p.name }}</h3>
+            <p>{{ p.short }}</p>
+            <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+              <button @click="addToCart(p)" style="padding:8px 12px;border-radius:8px;border:1px solid #e6eef6;background:#fff;cursor:pointer">أضف للعربة</button>
+              <button @click="viewProduct(p)" class="btn">عرض</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="contact">
+        <h2>اتصل بنا</h2>
+        <form @submit.prevent="submitForm">
+          <div class="row">
+            <div>
+              <label>الاسم</label>
+              <input v-model="form.name" required placeholder="اسمك الكامل">
+            </div>
+            <div>
+              <label>البريد الإلكتروني</label>
+              <input type="email" v-model="form.email" required placeholder="you@example.com">
+            </div>
+          </div>
+          <label>الرسالة</label>
+          <textarea v-model="form.message" rows="4" required placeholder="كيف نقدر نساعدك؟"></textarea>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button type="button" @click="resetForm" style="padding:10px 14px;border-radius:8px">تنظيف</button>
+            <button type="submit" class="btn">إرسال</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="section">
+        <h2>عربة التسوق (تجريبي)</h2>
+        <div v-if="cart.length" class="cards">
+          <div class="card" v-for="c in cart" :key="c.id">
+            <h3>{{ c.name }}</h3>
+            <p>الكمية: {{ c.qty }}</p>
+            <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
+              <button @click="removeFromCart(c)" style="padding:8px 12px;border-radius:8px">حذف</button>
+            </div>
+          </div>
+        </div>
+        <p v-else>عربة التسوق فارغة.</p>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="container">
+        © <span id="year">2025</span> — موقع تجريبي مبني بـ Vue.js
+      </div>
+    </footer>
+  </div>
+
+  <!-- Vue 3 via CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data(){
+        return {
+          heroImage: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=60',
+          features:[
+            {title:'سهل التخصيص', desc:'نموذج بسيط لواجهة قابلة للتعديل بسرعة.'},
+            {title:'متجاوب', desc:'يعمل على شاشات الجوال والحاسوب.'},
+            {title:'مصغر وخفيف', desc:'تحميل سريع باستخدام CDN.'}
+          ],
+          products:[
+            {id:1,name:'منتج تجريبي 1',short:'وصف قصير للمنتج الأول.'},
+            {id:2,name:'منتج تجريبي 2',short:'وصف قصير للمنتج الثاني.'},
+            {id:3,name:'منتج تجريبي 3',short:'وصف قصير للمنتج الثالث.'}
+          ],
+          cart:[],
+          form:{name:'',email:'',message:''}
+        }
+      },
+      methods:{
+        addToCart(p){
+          const found = this.cart.find(i=>i.id===p.id)
+          if(found) found.qty++
+          else this.cart.push({id:p.id,name:p.name,qty:1})
+        },
+        removeFromCart(c){
+          this.cart = this.cart.filter(i=>i.id!==c.id)
+        },
+        viewProduct(p){
+          alert(p.name + '\n' + p.short)
+        },
+        submitForm(){
+          // هنا يمكنك ربط نموذج بواجهة خلفية عبر fetch
+          if(!this.form.name || !this.form.email || !this.form.message){
+            alert('اكمل جميع الحقول')
+            return
+          }
+          alert('تم إرسال الرسالة. شكراً!')
+          this.resetForm()
+        },
+        resetForm(){ this.form = {name:'',email:'',message:''} },
+        $scrollTo(selector){
+          const el = document.querySelector(selector)
+          if(el) el.scrollIntoView({behavior:'smooth'})
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
